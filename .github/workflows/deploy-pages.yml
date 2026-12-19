@@ -41,11 +41,18 @@ jobs:
 
       # Project site: base = /repo-name/; custom domain: set VITE_BASE_PATH repo variable to /
       # Optional: set VITE_ADSENSE_SLOT in repo Actions variables to show AdSense units
+      # Contact form: set VITE_FORMSPREE_FORM_ID in repo Actions variables (the ID is public, it ships in the page)
       - name: Build
         run: npm run build
         env:
           VITE_BASE_PATH: ${{ vars.VITE_BASE_PATH || format('/{0}/', github.event.repository.name) }}
           VITE_ADSENSE_SLOT: ${{ vars.VITE_ADSENSE_SLOT }}
+          VITE_FORMSPREE_FORM_ID: ${{ vars.VITE_FORMSPREE_FORM_ID }}
+
+      # GitHub Pages has no SPA rewrites: serve the app for unknown paths so
+      # refreshing or sharing /experiments/... loads the page instead of a 404
+      - name: Add SPA fallback
+        run: cp dist/index.html dist/404.html
 
       - name: Setup Pages
         uses: actions/configure-pages@v4

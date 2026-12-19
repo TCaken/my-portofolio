@@ -6,7 +6,7 @@
 const contact = {
   name: 'Tan Caken',
   tagline: 'AWS Certified Cloud Developer',
-  phone: import.meta.env.VITE_PUBLIC_PHONE ?? '', // e.g. (+65) 83992504 — leave empty to hide
+  phone: import.meta.env.VITE_PUBLIC_PHONE ?? '', // leave empty to hide
   email: import.meta.env.VITE_PUBLIC_EMAIL ?? '', // leave empty to hide; contact form still works
 }
 

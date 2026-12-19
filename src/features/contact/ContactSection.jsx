@@ -43,7 +43,7 @@ export function ContactSection() {
     reset,
   } = useForm({
     resolver: zodResolver(contactFormSchema),
-    defaultValues: { email: '', message: '' },
+    defaultValues: { email: '', message: '', _gotcha: '' },
   })
 
   return (
@@ -88,6 +88,18 @@ export function ContactSection() {
                 Message sent successfully. I&apos;ll get back to you soon.
               </p>
             )}
+
+            {/* Spam trap: hidden from people and screen readers */}
+            <div aria-hidden="true" className="absolute -left-[9999px] h-px w-px overflow-hidden">
+              <label htmlFor="contact-website">Website</label>
+              <input
+                id="contact-website"
+                type="text"
+                tabIndex={-1}
+                autoComplete="off"
+                {...register('_gotcha')}
+              />
+            </div>
 
             <div className="space-y-4">
               <div>

@@ -1,0 +1,16 @@
+# Weekly pull requests to update npm packages and GitHub Actions.
+# Security fixes also arrive as soon as an advisory is published, once
+# Dependabot alerts are on (repo Settings → Code security).
+version: 2
+updates:
+  - package-ecosystem: npm
+    directory: /
+    schedule:
+      interval: weekly
+    groups:
+      minor-and-patch:
+        update-types: [minor, patch]
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly

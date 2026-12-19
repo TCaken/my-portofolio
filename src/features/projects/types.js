@@ -7,4 +7,5 @@
  * @property {string} [language]
  * @property {number} stargazers_count
  * @property {boolean} fork
+ * @property {boolean} [archived]
  */
