@@ -6,7 +6,7 @@ export const experiments = [
   {
     id: 'cpf-tax-calculator',
     title: 'Singapore CPF & Tax Calculator',
-    description: 'Estimate CPF and income tax from basic salary, bonus, rent, and trade/other income. 2025 rules.',
+    description: 'Estimate CPF and income tax from basic salary, bonus, rent, and trade/other income. 2026 rules.',
     href: '/experiments/cpf-tax-calculator',
     external: false,
     status: 'here',

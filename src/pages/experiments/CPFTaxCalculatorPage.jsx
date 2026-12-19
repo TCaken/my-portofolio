@@ -1,9 +1,17 @@
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import { ArrowLeft } from 'lucide-react'
-import { computeSGCPFAndTax } from '@/lib/sg-cpf-tax'
+import {
+  computeSGCPFAndTax,
+  CPF_OW_CEILING_MONTHLY,
+  CPF_ANNUAL_WAGE_CEILING,
+  TAX_YEAR_OF_ASSESSMENT,
+} from '@/lib/sg-cpf-tax'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { Input } from '@/components/ui/input'
+
+const formatWholeDollars = (n) =>
+  new Intl.NumberFormat('en-SG', { style: 'currency', currency: 'SGD', maximumFractionDigits: 0 }).format(n)
 
 const formatMoney = (n) =>
   typeof n === 'number' && !Number.isNaN(n)
@@ -53,7 +61,7 @@ export function CPFTaxCalculatorPage() {
           Singapore CPF &amp; Tax Calculator
         </h1>
         <p className="text-white/80">
-          Estimate CPF contributions and income tax (resident) from salary and other income. Based on <strong>2025</strong> rules (OW ceiling $7,400/mth; YA 2025 tax rates). For illustration only — refer to{' '}
+          Estimate CPF contributions and income tax (resident) from salary and other income. Based on <strong>2026</strong> rules (CPF Ordinary Wage ceiling {formatWholeDollars(CPF_OW_CEILING_MONTHLY)}/mth; resident tax rates for income earned in 2026, assessed in YA {TAX_YEAR_OF_ASSESSMENT}). For illustration only — refer to{' '}
           <a href="https://www.cpf.gov.sg" target="_blank" rel="noopener noreferrer" className="text-white underline">CPF</a>
           {' '}and{' '}
           <a href="https://www.iras.gov.sg" target="_blank" rel="noopener noreferrer" className="text-white underline">IRAS</a> for official figures.
@@ -148,8 +156,8 @@ export function CPFTaxCalculatorPage() {
               {!result.noCPF && (
                 <Card className="border-white/10 bg-white/5 backdrop-blur-xl">
                   <CardHeader>
-                    <CardTitle className="text-white">CPF breakdown (2025, age 55 & below)</CardTitle>
-                    <p className="text-sm text-white/60">OW ceiling $7,400/mth; total wage ceiling $102,000/year</p>
+                    <CardTitle className="text-white">CPF breakdown (2026, age 55 & below)</CardTitle>
+                    <p className="text-sm text-white/60">OW ceiling {formatWholeDollars(CPF_OW_CEILING_MONTHLY)}/mth; total wage ceiling {formatWholeDollars(CPF_ANNUAL_WAGE_CEILING)}/year</p>
                   </CardHeader>
                   <CardContent className="space-y-2 text-sm">
                     <div className="flex justify-between">
@@ -222,8 +230,8 @@ export function CPFTaxCalculatorPage() {
 
               <Card className="border-white/10 bg-white/5 backdrop-blur-xl">
                 <CardHeader>
-                  <CardTitle className="text-white">Tax (resident, YA 2025)</CardTitle>
-                  <p className="text-sm text-white/60">60% rebate cap $200 applied</p>
+                  <CardTitle className="text-white">Tax (resident, YA {TAX_YEAR_OF_ASSESSMENT})</CardTitle>
+                  <p className="text-sm text-white/60">No personal income tax rebate has been announced for this year</p>
                 </CardHeader>
                 <CardContent className="space-y-2 text-sm">
                   {result.tax.brackets.filter((b) => b.amount > 0).map((b, i) => (
@@ -238,10 +246,12 @@ export function CPFTaxCalculatorPage() {
                     <span className="text-white/80">Tax before rebate</span>
                     <span className="text-white">{formatMoney(result.tax.taxBeforeRebate)}</span>
                   </div>
-                  <div className="flex justify-between">
-                    <span className="text-white/80">Rebate (60%, cap $200)</span>
-                    <span className="text-white">−{formatMoney(result.tax.rebate)}</span>
-                  </div>
+                  {result.tax.rebate > 0 && (
+                    <div className="flex justify-between">
+                      <span className="text-white/80">Rebate</span>
+                      <span className="text-white">−{formatMoney(result.tax.rebate)}</span>
+                    </div>
+                  )}
                   <div className="flex justify-between font-medium">
                     <span className="text-white">Tax payable</span>
                     <span className="text-white">{formatMoney(result.tax.taxPayable)}</span>

@@ -1,12 +1,16 @@
 /**
  * Singapore CPF & income tax calculations (for illustration only).
- * Based on 2025 rules. Verify with CPF Board and IRAS for official figures.
+ * Based on 2026 CPF rules and the IRAS resident rates for income earned in 2026
+ * (YA 2027). Last checked against cpf.gov.sg and iras.gov.sg on 19 Dec 2026.
+ * Verify with CPF Board and IRAS for official figures.
  * @see https://www.cpf.gov.sg
  * @see https://www.iras.gov.sg
  */
 
-// --- CPF 2025 (age 55 and below) ---
-export const CPF_OW_CEILING_MONTHLY = 7_400
+// --- CPF from 1 Jan 2026 (age 55 and below, wages above $750/month) ---
+// The OW ceiling reached its final step of $8,000 in 2026. The 1 Jan 2027
+// rate changes only affect workers above 55 to 65, not this age group.
+export const CPF_OW_CEILING_MONTHLY = 8_000
 export const CPF_ANNUAL_WAGE_CEILING = 102_000
 export const CPF_EMPLOYEE_RATE = 0.20
 export const CPF_EMPLOYER_RATE = 0.17
@@ -50,7 +54,7 @@ export function cpfOnAdditionalWages(annualOrdinaryWagesSubjectToCPF, bonusAmoun
   }
 }
 
-// --- Income tax (resident, YA 2025 / income year 2024) ---
+// --- Income tax (resident, YA 2024 onwards; income earned in 2026 is taxed in YA 2027) ---
 // Brackets: chargeable income → rate on that slice. Cumulative tax computed step-wise.
 const TAX_BRACKETS = [
   [0, 20_000, 0],
@@ -71,9 +75,14 @@ const TAX_BRACKETS = [
 /** Earned Income Relief (under 55). Capped at taxable earned income. */
 export const EARNED_INCOME_RELIEF_UNDER_55 = 1_000
 
-/** Personal income tax rebate YA 2025: 60% of tax payable, cap $200. */
-export const TAX_REBATE_RATE_2025 = 0.6
-export const TAX_REBATE_CAP_2025 = 200
+/**
+ * Personal income tax rebate. The last one was for YA 2025 (60%, cap $200);
+ * none has been announced for YA 2026 or YA 2027. Set both values if a
+ * future Budget brings one back.
+ */
+export const TAX_YEAR_OF_ASSESSMENT = 2027
+export const TAX_REBATE_RATE = 0
+export const TAX_REBATE_CAP = 0
 
 /**
  * Compute income tax (resident) from chargeable income. Progressive brackets.
@@ -92,7 +101,7 @@ export function taxOnChargeableIncome(chargeableIncome) {
     brackets.push({
       from: low,
       to: high === Infinity ? null : high,
-      rate: rate * 100,
+      rate: Math.round(rate * 1000) / 10, // e.g. 3.5, not 3.5000000000000004
       amount: Math.round(taxInBand * 100) / 100,
     })
     remaining -= band
@@ -100,8 +109,8 @@ export function taxOnChargeableIncome(chargeableIncome) {
   }
 
   const rebate = Math.min(
-    taxBeforeRebate * TAX_REBATE_RATE_2025,
-    TAX_REBATE_CAP_2025
+    taxBeforeRebate * TAX_REBATE_RATE,
+    TAX_REBATE_CAP
   )
   const taxPayable = Math.max(0, Math.round((taxBeforeRebate - rebate) * 100) / 100)
 
